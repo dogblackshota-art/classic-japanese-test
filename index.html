@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ed"><title>古典文法ランダムテスト</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif;color:#252820;background:#f5f3ed}*{box-sizing:border-box}body{margin:0;padding:22px 14px}main{max-width:650px;margin:auto}.card{background:white;border:1px solid #e5e3db;border-radius:18px;padding:20px;margin-top:16px}h1{font-size:22px}.muted{color:#73776e;font-size:13px}.passage{background:#f7f6f1;padding:15px;border-radius:12px;line-height:1.9;font-size:18px}.target{color:#466b58;font-weight:bold;margin-top:8px}label{display:block;font-weight:bold;margin:15px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d9d8d0;border-radius:10px;font-size:16px;background:white}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid.one{grid-template-columns:1fr}button{border:0;border-radius:11px;padding:13px;font-size:16px;font-weight:bold;background:#466b58;color:white;width:100%;margin-top:14px}.secondary{background:#eeede7;color:#30342d}.result{background:#f7f6f1;border-radius:12px;padding:14px;margin-top:14px}.good{color:#286544}.bad{color:#a23b36}.hidden{display:none}
+</style><main><h1>📚 古典文法ランダムテスト</h1><div class="muted">プリントの10問からランダム出題・自動採点</div><section class="card"><b id="num"></b><p class="passage" id="sentence"></p><div class="muted" id="source"></div><p class="target" id="target"></p><div id="fields"></div><button id="check">採点する</button><div id="result" class="result hidden"></div><button id="next" class="hidden">次のランダム問題</button><button id="share" class="secondary">LINEで友達に共有</button></section><p class="muted">回答はサーバーに送信されず、この端末上で採点されます。</p></main>
+<script>
+const Q=[
+[1,"男もすなる日記といふものを、女もしてみむとて、するなり。","土佐日記・馬のはなむけ","なる","なり","4",["","なり","なり","なる","なれ",""],"伝聞","オ"],
+[2,"住む館より出でて、船に乗るべき所へ渡る。","土佐日記・うまのはなむけ","べき","べし","4",["べく|べから","べく|べかり","べし","べき","べけれ",""],"当然（適当・可能）","オ"],
+[3,"見し人の松の千年に見ましかば遠く悲しき別れせましや。","土佐日記・帰京","ましか","まし","1",["ましか","","まし","まし","ましか",""],"反実仮想","ア"],
+[4,"月の都の人まうで来ば、捕へさせむ。","竹取物語","させ","さす","1",["させ","させ","さす","さする","さすれ","させよ"],"使役","ウ"],
+[5,"例の涙もとどめられず。","源氏物語","られ","らる","1",["られ","られ","らる","らるる","らるれ","られよ"],"可能","ウ"],
+[6,"時知らぬ山は富士の嶺いつとてか鹿の子まだらに雪の降るらむ。","伊勢物語・東下り","らむ","らむ","4",["","","らむ","らむ","らめ",""],"現在推量","オ"],
+[7,"五年六年のうちに、千年や過ぎにけむ。","土佐日記・帰京","けむ","けむ","4",["","","けむ","けむ","けめ",""],"過去推量","エ"],
+[8,"愚かなる人の目をよろこばしむる楽しみ、またあぢきなし。","徒然草","しむる","しむ","4",["しめ","しめ","しむ","しむる","しむれ","しめよ"],"使役","ア"],
+[9,"簾少し上げて、花奉るめり。","源氏物語","めり","めり","3",["","めり","めり","める","めれ",""],"推定","オ"],
+[10,"菅笠きて夏来たるらし白妙の衣干したり天の香具山。","万葉集","らし","らし","3",["","","らし","らし","らし",""],"推定","オ"]];
+const meanings=["伝聞","当然（適当・可能）","反実仮想","使役","可能","現在推量","過去推量","使役","推定","推定"];
+const conn=[["ア","未然形"],["イ","四段・ナ変・ラ変の未然形"],["ウ","四段・ナ変・ラ変以外の未然形"],["エ","連用形"],["オ","終止形（ラ変型は連体形）"],["カ","連体形"],["キ","体言・連体形"],["ク","サ変の未然形・四段の已然形"]];
+const uses=["未然形","連用形","終止形","連体形","已然形","命令形"];let order=[],pos=0,done=false;
+const $=x=>document.getElementById(x),norm=x=>(x||"").replace(/\s/g,"").replace(/[（）()]/g,"");
+function shuffle(){order=[...Q.keys()];for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}pos=0;draw()}
+function select(id,opts){return '<select id="'+id+'"><option value="">選択してください</option>'+opts.map(x=>'<option value="'+x[0]+'">'+x[0]+' '+x[1]+'</option>').join('')+'</select>'}
+function draw(){done=false;let q=Q[order[pos]];$("num").textContent="第"+q[0]+"問　（"+(pos+1)+"/10）";$("sentence").textContent=q[1];$("source").textContent=q[2];$("target").textContent="対象の語："+q[3];let h='<label>① 基本形</label><input id="basic" placeholder="基本形を入力"><label>② 活用形</label>'+select("usage",uses.map((x,i)=>[String(i+1),x]))+'<label>③ 活用形</label><p class="muted">○の欄は空欄で正解。べしは2つとも入力してね。</p>';q[7].forEach((v,i)=>{let a=v.split("|");h+='<label>'+uses[i]+'</label><div class="grid '+(a.length===1?'one':'')+'">'+a.map((_,j)=>'<input id="f'+i+'_'+j+'" placeholder="'+(a[j]||'○（空欄で正解）')+'">').join('')+'</div>'});h+='<label>④ 文法的意味</label><input id="meaning" placeholder="文法的意味を入力"><label>⑤ 接続</label>'+select("connection",conn);$("fields").innerHTML=h;$("result").classList.add("hidden");$("next").classList.add("hidden");$("check").classList.remove("hidden")}
+function grade(){if(done)return;done=true;let q=Q[order[pos]],rows=[],score=0,total=0;function test(label,id,ans){let got=$(id).value.trim(),ok=ans===""?got==="":(Array.isArray(ans)?ans.some(x=>norm(x)===norm(got)):norm(ans)===norm(got));total++;if(ok)score++;rows.push('<div><b class="'+(ok?'good':'bad')+'">'+(ok?'○':'×')+'</b> '+label+(ok?'':'：正解 '+(ans||'空欄'))+'</div>')}test("基本形","basic",q[4]);test("活用形","usage",q[5]);q[7].forEach((v,i)=>v.split("|").forEach((a,j)=>test(uses[i]+(v.includes("|")?" "+(j+1):""),"f"+i+"_"+j,a)));test("文法的意味","meaning",q[8]);test("接続","connection",q[9]);$("result").innerHTML='<b class="score">'+score+' / '+total+' 点</b>'+rows.join("");$("result").classList.remove("hidden");$("next").classList.remove("hidden");$("check").classList.add("hidden")}
+$("check").onclick=grade;$("next").onclick=()=>{if(pos===9)shuffle();else{pos++;draw()}};$("share").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"古典文法ランダムテスト",text:"古典文法テストに挑戦しよう！",url:location.href});else{await navigator.clipboard.writeText(location.href);alert("URLをコピーしたよ。LINEに貼り付けてね！")}}catch(e){}};
+shuffle();
+</script></html>
